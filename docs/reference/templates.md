@@ -22,4 +22,4 @@
 
 使用“从文本/CSV”导入，选择 UTF-8 与逗号分隔；核对行数和金额类型后另存 `.xlsx`。
 
-对应任务：[费用预算与偏差分析](/scenarios/budget-analysis)。也可在[办公练习台](/playground/)修改明细并下载自己的练习数据。
+对应任务：[费用预算与偏差分析](/scenarios/budget-analysis)。也可在[🧪 实验台](/playground/)修改明细并下载自己的练习数据。

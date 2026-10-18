@@ -21,4 +21,4 @@
 - 未完成工作与不确定因素有说明，下一步具体。
 - 在实际播放环境检查字体、图表、链接与备注，导出 PDF 后检查内容。
 
-可在[办公练习台](/playground/)整理结构，再按[叙事方法](/products/powerpoint/storytelling)与[母版指南](/products/powerpoint/design)完成演示。
+可在[🧪 实验台](/playground/)整理结构，再按[叙事方法](/products/powerpoint/storytelling)与[母版指南](/products/powerpoint/design)完成演示。

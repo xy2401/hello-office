@@ -3,12 +3,12 @@ export const nav = [
   { text: 'PowerPoint', link: '/products/powerpoint/' },
   { text: 'Excel', link: '/products/excel/' },
   { text: '办公入门', link: '/guide/' },
-  { text: '办公练习台', link: '/playground/' },
-  { text: '办公参考', items: [
+  { text: '🧪 实验台', link: '/playground/' },
+  { text: '⚖️ 对比矩阵', link: '/matrix/' },
+  { text: '📚 参考资料', link: '/reference/' },
+  { text: '📦 更多', items: [
     { text: '应用总览', link: '/products/' },
     { text: '场景实战', link: '/scenarios/' },
-    { text: '工具对照', link: '/matrix/' },
-    { text: '模板与速查', link: '/reference/' },
   ] },
 ]
 
@@ -64,18 +64,18 @@ export const sidebar = {
     ] },
   ],
   '/playground/': [
-    { text: '办公练习台', items: [
-      { text: '办公练习台', link: '/playground/' },
+    { text: '🧪 实验台', items: [
+      { text: '🧪 实验台', link: '/playground/' },
     ] },
   ],
   '/matrix/': [
-    { text: '工具对照', items: [
-      { text: '办公工具对照', link: '/matrix/' },
+    { text: '⚖️ 对比矩阵', items: [
+      { text: '⚖️ 对比矩阵', link: '/matrix/' },
     ] },
   ],
   '/reference/': [
-    { text: '模板与速查', items: [
-      { text: '模板与官方资料', link: '/reference/' },
+    { text: '📚 参考资料', items: [
+      { text: '📚 参考资料', link: '/reference/' },
       { text: '练习素材与模板', link: '/reference/templates' },
       { text: '常用快捷键', link: '/reference/shortcuts' },
     ] },

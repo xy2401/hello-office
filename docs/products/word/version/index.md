@@ -19,4 +19,4 @@
 
 ## 兼容检查
 
-把同一练习文件在接收方软件中打开，检查字体、目录、表格、修订和 PDF 导出。WPS Office 与 LibreOffice 的检查路径见[工具对照](/matrix/)。
+把同一练习文件在接收方软件中打开，检查字体、目录、表格、修订和 PDF 导出。WPS Office 与 LibreOffice 的检查路径见[⚖️ 对比矩阵](/matrix/)。

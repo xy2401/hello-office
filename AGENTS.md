@@ -6,7 +6,7 @@ This is a standalone Chinese VitePress handbook for everyday office work. Pages 
 
 ## Development
 
-Use Node.js 22.16+ and PowerShell 7. `npm run docs:dev` uses port 5179. `npm run check:content` checks pages and navigation without installing packages. `npm run test:office` tests the budget and export helpers. `DOCS_BASE` supports deployment below a path prefix.
+Use Node.js 22.16+ and PowerShell 7. `npm run docs:dev` uses port 24046. `npm run check:content` checks pages and navigation without installing packages. `npm run test:office` tests the budget and export helpers. `DOCS_BASE` supports deployment below a path prefix.
 
 ## Content and UI
 

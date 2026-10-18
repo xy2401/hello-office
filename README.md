@@ -13,7 +13,7 @@ npm ci
 npm run docs:dev
 ```
 
-本地开发地址为 `http://127.0.0.1:5179/`。保持当前终端运行，按 `Ctrl+C` 停止开发服务。
+本地开发地址为 `http://127.0.0.1:24046/`。保持当前终端运行，按 `Ctrl+C` 停止开发服务。
 
 ```powershell
 npm run check:content

@@ -26,4 +26,4 @@
 - 标题样式统一，正文无需连续空格或回车对齐。
 - 批注与修订按约定处理，源文件和 PDF 对应同一版。
 
-先用[办公练习台](/playground/)中的文档大纲起草，再按[Word 样式](/products/word/layout)和[审阅方法](/products/word/review)制作原生文档。
+先用[🧪 实验台](/playground/)中的文档大纲起草，再按[Word 样式](/products/word/layout)和[审阅方法](/products/word/review)制作原生文档。

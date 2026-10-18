@@ -13,10 +13,10 @@ hero:
       text: 从办公任务开始
       link: /guide/
     - theme: alt
-      text: 办公练习台
+      text: 🧪 实验台
       link: /playground/
     - theme: alt
-      text: 获取练习素材
+      text: 📚 参考资料
       link: /reference/templates
 features:
   - icon:
@@ -58,8 +58,8 @@ features:
 
 **做任务**：场景实战给出输入材料、操作顺序和交付清单。你可以在自己的办公软件中完成原生文件。
 
-**先练习**：[办公练习台](/playground/)可以生成文档大纲、演示结构和预算汇总，下载 Markdown/CSV。它是学习辅助工具，不运行 Office 引擎；原生文档、排版和公式仍需在实际软件中核对。
+**先练习**：[🧪 实验台](/playground/)可以生成文档大纲、演示结构和预算汇总，下载 Markdown/CSV。它是学习辅助工具，不运行 Office 引擎；原生文档、排版和公式仍需在实际软件中核对。
 
 ## 不同工具，共同方法
 
-主线使用 Word、PowerPoint 和 Excel 名称组织内容。使用 WPS Office、LibreOffice 或网页办公工具时，可以先学习相同的工作方法，再通过[工具对照](/matrix/)与[版本说明](/products/excel/version/)确认自己的功能入口和兼容边界。
+主线使用 Word、PowerPoint 和 Excel 名称组织内容。使用 WPS Office、LibreOffice 或网页办公工具时，可以先学习相同的工作方法，再通过[⚖️ 对比矩阵](/matrix/)与[版本说明](/products/excel/version/)确认自己的功能入口和兼容边界。
