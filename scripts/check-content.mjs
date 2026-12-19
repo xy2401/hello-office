@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { nav, sidebar } from '../docs/.vitepress/nav.mjs'
@@ -18,7 +18,7 @@ function checkLink(url, file) {
   if (/^(?:[a-z]+:|#|\/\/)/i.test(url)) return
   const route = decodeURIComponent(url.split(/[?#]/)[0])
   const path = route.startsWith('/') ? resolve(docs, '.' + route) : resolve(dirname(file), route)
-  const target = [path + '.md', resolve(path, 'index.md'), path].find(candidate => existsSync(candidate))
+  const target = [path + '.md', resolve(path, 'index.md'), path].find(candidate => statSync(candidate, { throwIfNoEntry: false })?.isFile())
   assert(target, `Missing route ${url} in ${relative(root, file)}`)
   visited.add(target)
   links++

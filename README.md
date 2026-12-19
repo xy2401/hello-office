@@ -1,8 +1,8 @@
 # Hello Office
 
-面向日常办公的中文手册与练习台。围绕 Word 文档、PowerPoint 汇报、Excel 表格，以及文件格式、审阅协作和最终交付组织内容。
+面向日常办公的中文手册与实验台。围绕 Word 文档、PowerPoint 汇报、Excel 表格，以及文件格式、审阅协作和最终交付组织内容。
 
-沿用 Hello 系列的独立 VitePress 架构、公共视觉模板、中文搜索与导航。学习入口以具体工作任务为主，WPS Office、LibreOffice 的互操作边界放在工具对照与格式指南中。
+沿用 Hello 系列的独立 VitePress 架构、公共视觉模板、中文搜索与导航。学习入口以具体工作任务为主，WPS Office、LibreOffice 的互操作边界见[对比矩阵](docs/matrix/index.md)和[文件格式与兼容](docs/guide/file-formats.md)。
 
 ## 本地开发
 
@@ -49,7 +49,7 @@ npm run docs:preview
 | `demos/` | 与练习资料对应的本地操作说明 |
 | `scripts/`、`tests/` | 轻量内容检查与办公逻辑测试 |
 
-## 练习台能力
+## 实验台能力
 
 页面可以编辑并预览文档大纲、生成五页汇报结构、计算预算偏差与分类汇总，下载 Markdown 或 UTF-8 CSV。草稿只有点击“保存草稿”才写入当前浏览器的本地存储，可恢复或清除；没有服务端和上传接口。
 

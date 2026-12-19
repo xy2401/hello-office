@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Word、PowerPoint、Excel 与日常办公协作的中文手册和练习台",
+  "description": "Word、PowerPoint、Excel 与日常办公协作的中文手册和实验台",
   "engines": { "node": "^20.19.0 || >=22.16.0" },
   "scripts": {
     "docs:dev": "vitepress dev docs --host 127.0.0.1 --port 24046 --strictPort",

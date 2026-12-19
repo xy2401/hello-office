@@ -10,7 +10,7 @@ export default defineConfig({
   lang: 'zh-CN',
   title: 'Hello Office',
   titleTemplate: ':title | 办公实用手册',
-  description: 'Word 文档、PowerPoint 汇报、Excel 表格与日常办公协作：从任务到交付的中文手册和练习台',
+  description: 'Word 文档、PowerPoint 汇报、Excel 表格与日常办公协作的中文手册和实验台',
   cleanUrls: true,
   lastUpdated: true,
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }]],

@@ -1,5 +1,11 @@
 # Repository Guidelines
 
+## 改名、迁移和清理
+
+- 不保留向后兼容。更换路径、名称、参数、接口或数据格式时，直接采用新约定，在同一次变更中更新所有受影响的调用方、文档、导航、配置、脚本和测试。
+- 移除仅为旧版本保留的跳转页、旧锚点、别名、参数映射、双格式读写和回退分支。跨项目变更同步更新使用方，验证新入口和调用链，并检查是否仍有旧引用。
+- 清理兼容代码时保护用户数据和原始采集证据。
+
 ## Structure
 
 This is a standalone Chinese VitePress handbook for everyday office work. Pages live in `docs/`, components and pure ESM helpers in `docs/.vitepress/theme/`, downloadable practice materials in `docs/public/templates/`, and task instructions in `demos/`. There is no dependency on sibling projects at build time.
