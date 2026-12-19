@@ -25,4 +25,4 @@ PowerPoint 用于在有限时间里向听众说明问题、展示证据并推动
 
 ## 实验入口与范围
 
-[🧪 实验台](/playground/)的“汇报结构”将你的结论、证据和行动转成五页大纲，下载格式为 Markdown。它不运行 PowerPoint，不输出 `.pptx`，不检查播放、动画或媒体。
+[🧪 实验台](/playground/?mode=slides)的“汇报结构”将你的结论、证据和行动转成五页大纲，下载格式为 Markdown。它不运行 PowerPoint，不输出 `.pptx`，不检查播放、动画或媒体。

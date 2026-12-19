@@ -39,10 +39,14 @@ export function moneyToCents(value) {
 
 export const formatMoney = cents => (cents / 100).toFixed(2)
 
-export function summarizeBudget(rows) {
+function checkRowCount(rows) {
   if (!Array.isArray(rows) || rows.length < 1 || rows.length > 30) {
     throw new Error('预算表需要 1–30 条明细。')
   }
+}
+
+export function summarizeBudget(rows) {
+  checkRowCount(rows)
   let budget = 0
   let actual = 0
   const groups = new Map()
@@ -133,10 +137,19 @@ export function readDraft(source) {
       result[section][key] = value
     }
   }
-  summarizeBudget(state.budget)
-  result.budget = state.budget.map(row => ({
-    item: row.item, category: row.category, budget: String(row.budget), actual: String(row.actual),
-  }))
+  // 草稿保留编辑中的原始文本。汇总和 CSV 导出另行校验金额与必填项。
+  checkRowCount(state.budget)
+  result.budget = state.budget.map((row, index) => {
+    const detail = {}
+    for (const [field, limit] of Object.entries({ item: 120, category: 120, budget: 10, actual: 10 })) {
+      const text = row?.[field]
+      if (typeof text !== 'string' || text.length > limit) {
+        throw new Error(`第 ${index + 1} 行预算草稿字段缺失或过长。`)
+      }
+      detail[field] = text
+    }
+    return detail
+  })
   return result
 }
 

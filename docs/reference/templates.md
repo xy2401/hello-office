@@ -8,13 +8,13 @@
 
 包含基本信息、背景、决定、待确认问题和行动项。粘贴到 Word 后应用标题样式；把行动项整理成表格，再进行审阅。
 
-对应任务：[会议纪要与行动项](/scenarios/meeting-notes)。
+对应任务为[会议纪要与行动项](/scenarios/meeting-notes)，可在[🧪 实验台](/playground/?mode=document)起草文档大纲。
 
 ## 五页汇报大纲
 
 包含本次要点、核心结论、支持证据、风险与取舍、下一步。填入真实来源与统计口径后，在 PowerPoint 中选择版式与图表。
 
-对应任务：[月度工作汇报](/scenarios/monthly-report)。
+对应任务为[月度工作汇报](/scenarios/monthly-report)，可在[🧪 实验台](/playground/?mode=slides)规划五页内容。
 
 ## 费用预算 CSV
 
@@ -22,4 +22,4 @@
 
 使用“从文本/CSV”导入，选择 UTF-8 与逗号分隔；核对行数和金额类型后另存 `.xlsx`。
 
-对应任务：[费用预算与偏差分析](/scenarios/budget-analysis)。也可在[🧪 实验台](/playground/)修改明细并下载自己的练习数据。
+对应任务为[费用预算与偏差分析](/scenarios/budget-analysis)，可在[🧪 实验台](/playground/?mode=budget)修改明细并下载自己的练习数据。

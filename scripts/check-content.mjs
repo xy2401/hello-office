@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { nav, sidebar } from '../docs/.vitepress/nav.mjs'
+import { modes } from '../docs/.vitepress/theme/office-tools.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const docs = resolve(root, 'docs')
@@ -17,6 +18,10 @@ let links = 0
 function checkLink(url, file) {
   if (/^(?:[a-z]+:|#|\/\/)/i.test(url)) return
   const route = decodeURIComponent(url.split(/[?#]/)[0])
+  if (route === '/playground/' && url.includes('?')) {
+    const params = new URL(url, 'https://docs.invalid').searchParams
+    assert(params.getAll('mode').length === 1 && modes.includes(params.get('mode')), `Invalid exercise mode in ${file}: ${url}`)
+  }
   const path = route.startsWith('/') ? resolve(docs, '.' + route) : resolve(dirname(file), route)
   const target = [path + '.md', resolve(path, 'index.md'), path].find(candidate => statSync(candidate, { throwIfNoEntry: false })?.isFile())
   assert(target, `Missing route ${url} in ${relative(root, file)}`)
@@ -42,6 +47,16 @@ for (const file of pages) {
 }
 for (const file of pages) {
   if (file !== resolve(docs, 'index.md')) assert(visited.has(file), `Page has no inbound link: ${relative(root, file)}`)
+}
+for (const [mode, scenario, product] of [
+  ['document', 'meeting-notes', 'word'],
+  ['slides', 'monthly-report', 'powerpoint'],
+  ['budget', 'budget-analysis', 'excel'],
+]) {
+  for (const file of [`scenarios/${scenario}.md`, `products/${product}/index.md`, 'reference/templates.md']) {
+    const source = readFileSync(resolve(docs, file), 'utf8')
+    assert(source.includes(`](/playground/?mode=${mode})`), `Missing ${mode} exercise link in ${file}`)
+  }
 }
 const products = readdirSync(resolve(docs, 'products'), { withFileTypes: true }).filter(entry => entry.isDirectory())
 for (const { name } of products) {

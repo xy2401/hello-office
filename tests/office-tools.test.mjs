@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  createExample, moneyToCents, summarizeBudget, budgetCsv, readDraft, writeDraft,
+  createExample, modes, moneyToCents, summarizeBudget, budgetCsv, readDraft, writeDraft,
+  documentOutline, presentationOutline,
 } from '../docs/.vitepress/theme/office-tools.mjs'
 
 test('预算明细与分类汇总一致，编辑后正确更新', () => {
@@ -52,4 +53,36 @@ test('草稿恢复接受已知字段，拒绝损坏、未知版本与错误明�
   assert.throws(() => readDraft(JSON.stringify({ version: 1, state: { ...state, budget: [] } })), /明细/)
   const withUnknownFields = JSON.stringify({ version: 1, state: { ...state, unexpected: 'ignored' } })
   assert.equal(Object.hasOwn(readDraft(withUnknownFields), 'unexpected'), false)
+})
+
+test('三种模式保留未完成的预算和其他编辑，预算汇总与导出仍要求数据有效', () => {
+  const state = createExample()
+  state.document.title = '会议纪要草稿'
+  state.presentation.title = '月报草稿'
+  for (const mode of modes) {
+    state.mode = mode
+    for (const edit of [{ actual: '' }, { item: '  ' }, { category: '' }, { budget: '12.' }, { actual: '-1' }]) {
+      state.budget[0] = { ...createExample().budget[0], ...edit }
+      const saved = writeDraft(state)
+      const restored = readDraft(saved)
+      assert.deepEqual(restored, state)
+      assert.match(documentOutline(restored.document), /会议纪要草稿/)
+      assert.match(presentationOutline(restored.presentation), /月报草稿/)
+      assert.throws(() => summarizeBudget(restored.budget), /第 1 行/)
+      assert.throws(() => budgetCsv(restored.budget), /第 1 行/)
+      restored.budget[0] = createExample().budget[0]
+      assert.equal(summarizeBudget(restored.budget).actual, 310000)
+      assert.match(budgetCsv(restored.budget), /1350\.00/)
+    }
+  }
+})
+
+test('草稿拒绝结构异常、越界或缺少字段的预算行', () => {
+  const state = createExample()
+  const first = state.budget[0]
+  for (const row of [null, {}, { ...first, actual: null }, { ...first, item: 'x'.repeat(121) },
+    { ...first, budget: '0'.repeat(11) }, { ...first, category: ['分类'] }]) {
+    assert.throws(() => writeDraft({ ...state, budget: [row] }), /预算草稿字段/)
+  }
+  assert.throws(() => writeDraft({ ...state, budget: Array(31).fill(first) }), /明细/)
 })

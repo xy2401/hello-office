@@ -1,12 +1,15 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, toRef } from 'vue'
+import { useRouter } from 'vitepress'
+import { usePlaygroundSelection } from '../data/usePlaygroundSelection'
 import {
-  createExample, summarizeBudget, formatMoney, budgetCsv,
+  createExample, modes, summarizeBudget, formatMoney, budgetCsv,
   documentOutline, presentationSlides, presentationOutline, readDraft, writeDraft,
 } from '../office-tools.mjs'
 
 const storageKey = 'hello-office:practice:v1'
 const state = reactive(createExample())
+usePlaygroundSelection(useRouter(), toRef(state, 'mode'), 'mode', modes)
 const status = ref('当前为虚构示例；编辑内容不会自动保存。')
 const storageError = ref(false)
 const documentFields = [
@@ -48,9 +51,11 @@ function resetCurrent() {
 function saveDraft() {
   try {
     localStorage.setItem(storageKey, writeDraft(state))
-    reportStatus('三种练习已保存到当前浏览器，可点击“恢复草稿”读取。')
+    reportStatus(budget.value.error
+      ? '三种练习均已保存。预算明细尚未填妥，补齐后可汇总并下载 CSV。'
+      : '三种练习已保存到当前浏览器，可点击“恢复草稿”读取。')
   } catch (error) {
-    reportStatus(`无法保存草稿：${error.message}。可下载当前结果。`, true)
+    reportStatus(`无法保存草稿：${error.message} 当前编辑仍保留在页面中。`, true)
   }
 }
 
