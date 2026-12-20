@@ -1,13 +1,31 @@
 export const modes = ['document', 'slides', 'budget']
+const draftVersion = 2
+export const draftStorageKey = `hello-office:practice:v${draftVersion}`
+export const meetingSections = [
+  { key: 'context', label: '背景与范围' },
+  { key: 'decisions', label: '已达成决定' },
+  { key: 'questions', label: '待确认问题' },
+]
+export const actionStatuses = ['未开始', '进行中', '已完成', '已暂停']
+export const actionLimit = 30
+export const actionColumns = ['事项', '负责人', '截止日期', '状态']
 
 export function createExample() {
   return {
     mode: 'document',
     document: {
       title: '客户培训筹备会议纪要',
-      context: '准备下一月的客户培训，讨论报名、场地和演示内容。',
-      conclusion: '先准备两场培训；是否增加第三场，根据报名人数另行决定。',
-      actions: '小林：2026-10-09 前确认报名表和场地。\n小周：2026-10-12 前准备演示初稿。',
+      date: '2026-10-05',
+      participants: '小林、小周',
+      recorder: '',
+      context: '准备下一月的客户培训，讨论场地、报名与演示内容。',
+      decisions: '先准备两场培训。',
+      questions: '是否增加第三场，根据报名人数另行决定。',
+      actions: [
+        { task: '确认报名表和场地', owner: '小林', due: '2026-10-09', status: '未开始' },
+        { task: '准备演示初稿', owner: '小周', due: '2026-10-12', status: '未开始' },
+      ],
+      review: '',
     },
     presentation: {
       title: '月度工作汇报',
@@ -98,8 +116,35 @@ export function budgetCsv(rows) {
   return '\uFEFF' + [header, ...lines].join('\r\n') + '\r\n'
 }
 
+export function meetingPreview(fields) {
+  const text = value => value.trim() || '待填写'
+  return {
+    title: fields.title.trim() || '未命名文档',
+    details: [
+      ['会议日期', text(fields.date)],
+      ['参与者', text(fields.participants)],
+      ['记录人', text(fields.recorder)],
+    ],
+    sections: meetingSections.map(({ key, label }) => [label, text(fields[key])]),
+    rows: fields.actions.map(row => [row.task, row.owner, row.due, row.status].map(text)),
+    review: fields.review.trim() || '待填写关键事实确认人与处理结果。',
+  }
+}
+
 export function documentOutline(fields) {
-  return `# ${fields.title.trim() || '未命名文档'}\n\n## 背景与范围\n\n${fields.context}\n\n## 核心结论\n\n${fields.conclusion}\n\n## 行动项\n\n${fields.actions}\n`
+  const { title, details, sections, rows, review } = meetingPreview(fields)
+  const cell = value => value.replaceAll('\\', '\\\\').replaceAll('|', '\\|').replace(/[\r\n]+/g, ' ')
+  const line = values => '| ' + values.map(cell).join(' | ') + ' |'
+  const table = rows.length
+    ? [line(actionColumns), line(actionColumns.map(() => '---')), ...rows.map(line)].join('\n')
+    : '暂无行动项。'
+  return [
+    '# ' + title,
+    details.map(([key, value]) => `- ${key}：${value}`).join('\n'),
+    ...sections.map(([label, content]) => `## ${label}\n\n${content}`),
+    '## 行动项\n\n' + table,
+    '## 审阅记录\n\n' + review,
+  ].join('\n\n') + '\n'
 }
 
 export function presentationSlides(fields) {
@@ -117,44 +162,64 @@ export function presentationOutline(fields) {
   return `# ${fields.title.trim() || '未命名汇报'}\n\n${body}\n`
 }
 
+function draftFields(record, limits, label) {
+  const fields = {}
+  for (const [field, limit] of Object.entries(limits)) {
+    const text = record?.[field]
+    if (typeof text !== 'string' || text.length > limit) {
+      throw new Error(`${label}草稿字段缺失或过长。`)
+    }
+    fields[field] = text
+  }
+  return fields
+}
+
+function checkDate(value, label) {
+  if (value === '') return
+  const date = new Date(value + 'T00:00:00Z')
+  if (!Number.isFinite(date.valueOf()) || value.startsWith('0000') || date.toISOString().slice(0, 10) !== value) {
+    throw new Error(`${label}无效。`)
+  }
+}
+
 export function readDraft(source) {
   if (typeof source !== 'string' || source.length > 100000) throw new Error('草稿大小无效。')
   let saved
   try { saved = JSON.parse(source) } catch { throw new Error('草稿内容损坏，无法恢复。') }
-  if (!saved || saved.version !== 1 || !saved.state || !modes.includes(saved.state.mode)) {
+  if (!saved || saved.version !== draftVersion || !saved.state || !modes.includes(saved.state.mode)) {
     throw new Error('草稿版本或练习类型无效。')
   }
   const state = saved.state
-  const result = { mode: state.mode }
-  for (const section of ['document', 'presentation']) {
-    const expected = Object.keys(createExample()[section])
-    result[section] = {}
-    for (const key of expected) {
-      const value = state[section]?.[key]
-      if (typeof value !== 'string' || value.length > (['title', 'audience'].includes(key) ? 120 : 2000)) {
-        throw new Error('草稿字段缺失或过长，无法恢复。')
-      }
-      result[section][key] = value
-    }
+  const document = draftFields(state.document, {
+    title: 120, date: 10, participants: 500, recorder: 120,
+    context: 2000, decisions: 2000, questions: 2000, review: 2000,
+  }, '会议纪要')
+  checkDate(document.date, '会议日期')
+  const actions = state.document.actions
+  if (!Array.isArray(actions) || actions.length > actionLimit) {
+    throw new Error(`行动项需为列表，最多 ${actionLimit} 条。`)
   }
+  document.actions = actions.map((row, index) => {
+    const label = `第 ${index + 1} 条行动项`
+    const action = draftFields(row, { task: 240, owner: 120, due: 10, status: 10 }, label)
+    checkDate(action.due, label + '截止日期')
+    if (!actionStatuses.includes(action.status)) {
+      throw new Error(label + '状态无效。')
+    }
+    return action
+  })
+  const presentation = draftFields(state.presentation, {
+    title: 120, audience: 120, conclusion: 2000, evidence: 2000, risks: 2000, actions: 2000,
+  }, '汇报')
   // 草稿保留编辑中的原始文本。汇总和 CSV 导出另行校验金额与必填项。
   checkRowCount(state.budget)
-  result.budget = state.budget.map((row, index) => {
-    const detail = {}
-    for (const [field, limit] of Object.entries({ item: 120, category: 120, budget: 10, actual: 10 })) {
-      const text = row?.[field]
-      if (typeof text !== 'string' || text.length > limit) {
-        throw new Error(`第 ${index + 1} 行预算草稿字段缺失或过长。`)
-      }
-      detail[field] = text
-    }
-    return detail
-  })
-  return result
+  const budget = state.budget.map((row, index) => draftFields(row,
+    { item: 120, category: 120, budget: 10, actual: 10 }, `第 ${index + 1} 行预算`))
+  return { mode: state.mode, document, presentation, budget }
 }
 
 export function writeDraft(state) {
-  const text = JSON.stringify({ version: 1, state })
+  const text = JSON.stringify({ version: draftVersion, state })
   readDraft(text)
   return text
 }

@@ -1,9 +1,62 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   createExample, modes, moneyToCents, summarizeBudget, budgetCsv, readDraft, writeDraft,
-  documentOutline, presentationOutline,
+  documentOutline, meetingPreview, actionLimit, draftStorageKey, presentationOutline,
 } from '../docs/.vitepress/theme/office-tools.mjs'
+
+test('会议纪要与公开模板一致，已达成决定和待确认问题分开呈现', () => {
+  const template = readFileSync(new URL('../docs/public/templates/meeting-notes.md', import.meta.url), 'utf8')
+    .replaceAll('\r\n', '\n').replace('本模板使用虚构内容，替换后请核对事实与日期。\n\n', '')
+  const { document } = createExample()
+  assert.equal(documentOutline(document).trimEnd(), template.trimEnd())
+  const preview = meetingPreview(document)
+  assert.deepEqual(preview.details, [['会议日期', '2026-10-05'], ['参与者', '小林、小周'], ['记录人', '待填写']])
+  assert.deepEqual(preview.sections[1], ['已达成决定', '先准备两场培训。'])
+  assert.match(preview.sections[2][1], /第三场/)
+  assert.deepEqual(preview.rows[0], ['确认报名表和场地', '小林', '2026-10-09', '未开始'])
+})
+
+test('会议纪要的编辑、增删、未完成行动项和审阅记录在各模式下均能恢复', () => {
+  const state = createExample()
+  const doc = state.document
+  doc.date = '2028-02-29'
+  doc.recorder = '小周'
+  doc.participants = '小周、小林、小张'
+  doc.review = '小林已确认场地。\n讲师名单待补。'
+  doc.actions.splice(1, 1)
+  doc.actions[0].status = '已完成'
+  doc.actions.push({ task: '核对 A|B', owner: '', due: '', status: '进行中' })
+  for (const mode of modes) {
+    state.mode = mode
+    const restored = readDraft(writeDraft(state))
+    assert.deepEqual(restored, state)
+    const preview = meetingPreview(restored.document)
+    assert.deepEqual(preview.rows[1], ['核对 A|B', '待填写', '待填写', '进行中'])
+    const markdown = documentOutline(restored.document)
+    assert(markdown.includes('| 核对 A\\|B | 待填写 | 待填写 | 进行中 |'))
+    assert(markdown.includes(doc.review))
+    assert(!markdown.includes('准备演示初稿'))
+  }
+  doc.actions = []
+  assert.match(documentOutline(readDraft(writeDraft(state)).document), /暂无行动项。/)
+})
+
+test('会议纪要草稿拒绝越界、错误日期和无效的行动项结构', () => {
+  const state = createExample()
+  const doc = state.document
+  const action = doc.actions[0]
+  const save = change => writeDraft({ ...state, document: { ...doc, ...change } })
+  assert.throws(() => save({ date: '2025-02-29' }), /会议日期/)
+  assert.throws(() => save({ participants: '字'.repeat(501) }), /字段/)
+  assert.throws(() => save({ actions: '文字' }), /行动项/)
+  assert.throws(() => save({ actions: Array(actionLimit + 1).fill(action) }), /行动项/)
+  for (const row of [null, {}, { ...action, due: '2026-04-31' }, { ...action, status: '错误状态' },
+    { ...action, owner: 3 }, { ...action, task: '字'.repeat(241) }]) {
+    assert.throws(() => save({ actions: [row] }), /第 1 条行动项/)
+  }
+})
 
 test('预算明细与分类汇总一致，编辑后正确更新', () => {
   const { budget: rows } = createExample()
@@ -48,10 +101,12 @@ test('草稿恢复接受已知字段，拒绝损坏、未知版本与错误明�
   state.mode = 'budget'
   assert.deepEqual(readDraft(writeDraft(state)), state)
   assert.throws(() => readDraft('broken'), /损坏/)
-  assert.throws(() => readDraft(JSON.stringify({ version: 2, state })), /版本/)
-  assert.throws(() => readDraft(JSON.stringify({ version: 1, state: { ...state, document: {} } })), /字段/)
-  assert.throws(() => readDraft(JSON.stringify({ version: 1, state: { ...state, budget: [] } })), /明细/)
-  const withUnknownFields = JSON.stringify({ version: 1, state: { ...state, unexpected: 'ignored' } })
+  const { version } = JSON.parse(writeDraft(state))
+  assert.equal(draftStorageKey, `hello-office:practice:v${version}`)
+  assert.throws(() => readDraft(JSON.stringify({ version: 1, state })), /版本/)
+  assert.throws(() => readDraft(JSON.stringify({ version, state: { ...state, document: {} } })), /字段/)
+  assert.throws(() => readDraft(JSON.stringify({ version, state: { ...state, budget: [] } })), /明细/)
+  const withUnknownFields = JSON.stringify({ version, state: { ...state, unexpected: 'ignored' } })
   assert.equal(Object.hasOwn(readDraft(withUnknownFields), 'unexpected'), false)
 })
 
